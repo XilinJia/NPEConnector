@@ -4,11 +4,17 @@ import ac.mdiq.podcini.shared.AudioSpec
 import ac.mdiq.podcini.shared.CaptionSpec
 import ac.mdiq.podcini.shared.EpisodeIPC
 import ac.mdiq.podcini.shared.VideoSpec
+import ac.roma.npeconnector.DownloaderImpl.Companion.RECAPTCHA_COOKIES_KEY
+import ac.roma.npeconnector.DownloaderImpl.Companion.YOUTUBE_RESTRICTED_MODE_COOKIE_KEY
+import ac.roma.npeconnector.Localization.Companion.getPreferredContentCountry
+import ac.roma.npeconnector.Localization.Companion.getPreferredLocalization
 import android.util.Log
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toKotlinLocalDateTime
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor
 import org.schabi.newpipe.extractor.stream.AudioStream
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
@@ -108,4 +114,13 @@ fun getSortedVStreams(videoStreams: List<VideoStream>?, videoOnlyStreams: List<V
     val vList = mutableListOf<VideoSpec>()
     (if (ascendingOrder) allInitialStreams.sortedWith(comparator) else allInitialStreams.sortedWith(comparator.reversed())).forEach { vList.add(it.toVideoSpec()) }
     return vList
+}
+
+fun gatewayInit(ptProvider:  PoTokenProviderBase? = null) {
+    val downloader = DownloaderImpl.init()
+    downloader.mCookies[RECAPTCHA_COOKIES_KEY] = ""
+    downloader.mCookies.remove(YOUTUBE_RESTRICTED_MODE_COOKIE_KEY)
+    InfoCache.instance.clearCache()
+    NewPipe.init(downloader, getPreferredLocalization(), getPreferredContentCountry())
+    if (ptProvider != null) YoutubeStreamExtractor.setPoTokenProvider(ptProvider)
 }

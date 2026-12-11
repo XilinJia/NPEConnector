@@ -1,7 +1,6 @@
 package ac.roma.npeconnector
 
 import ac.mdiq.podcini.shared.nowInMillis
-import android.util.Log
 import androidx.collection.LruCache
 import org.schabi.newpipe.extractor.Info
 import org.schabi.newpipe.extractor.ServiceList

@@ -1,3 +1,10 @@
+# 1.2.0
+
+* a full connector with NewPipe NewPipeExtractor
+* when a media has too many audio streams, full sets are sent for the preferred locales, and only one stream for all other locales
+* PodciniLib upped to 1.1.10
+* Kotlin upped to 2.5.0
+
 # 1.1.12
 
 * enhanced getting episodes from playlist
