@@ -1,7 +1,9 @@
 package ac.roma.npeconnector
 
+import ac.mdiq.podcini.shared.Accessibility
 import ac.mdiq.podcini.shared.AudioSpec
 import ac.mdiq.podcini.shared.CaptionSpec
+import ac.mdiq.podcini.shared.ChapterIPC
 import ac.mdiq.podcini.shared.EpisodeIPC
 import ac.mdiq.podcini.shared.VideoSpec
 import ac.roma.npeconnector.DownloaderImpl.Companion.RECAPTCHA_COOKIES_KEY
@@ -16,10 +18,12 @@ import kotlinx.datetime.toKotlinLocalDateTime
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor
 import org.schabi.newpipe.extractor.stream.AudioStream
+import org.schabi.newpipe.extractor.stream.ContentAvailability
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
 import org.schabi.newpipe.extractor.stream.VideoStream
+import kotlin.time.Duration.Companion.seconds
 
 fun StreamInfoItem.toEpisodeIPC(isAudio: Boolean = false): EpisodeIPC {
     val e = EpisodeIPC()
@@ -35,8 +39,12 @@ fun StreamInfoItem.toEpisodeIPC(isAudio: Boolean = false): EpisodeIPC {
     e.downloadUrl = this.url
     if (this.duration > 0) e.duration = this.duration.toInt() * 1000
     //            e.likeCount = this.likeCount.toInt() // TODO: need to get likeCount
+//    e.chapters = streamSegments?.map { ChapterIPC(it.startTimeSeconds.seconds.inWholeMilliseconds, it.title, it.url, it.previewUrl) } ?: listOf()
+    e.accessibility = contentAvailability.toAccessibility().code
     return e
 }
+
+fun ContentAvailability.toAccessibility(): Accessibility = Accessibility.valueOf(name)
 
 fun StreamInfo.toEpisodeIPC(isAudio: Boolean = false): EpisodeIPC {
     val e = EpisodeIPC()
@@ -51,6 +59,8 @@ fun StreamInfo.toEpisodeIPC(isAudio: Boolean = false): EpisodeIPC {
     e.size = 0
     e.mimeType = if (isAudio) "audio/*" else "video/*"
     if (this.duration > 0) e.duration = this.duration.toInt() * 1000
+    e.chapters = streamSegments?.map { ChapterIPC(it.startTimeSeconds.seconds.inWholeMilliseconds, it.title, it.url, it.previewUrl) } ?: listOf()
+    e.accessibility = contentAvailability.toAccessibility().code
     return e
 }
 

@@ -2,6 +2,7 @@ package ac.roma.npeconnector
 
 import ac.mdiq.podcini.shared.AudioSpec
 import ac.mdiq.podcini.shared.CaptionSpec
+import ac.mdiq.podcini.shared.ChapterIPC
 import ac.mdiq.podcini.shared.EpisodeIPC
 import ac.mdiq.podcini.shared.FeedIPC
 import ac.mdiq.podcini.shared.MediaSpecs
@@ -13,8 +14,8 @@ import android.util.Log
 import io.ktor.http.Url
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
-import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.StreamingService
 import org.schabi.newpipe.extractor.channel.ChannelInfo
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import org.schabi.newpipe.extractor.stream.AudioStream
@@ -22,6 +23,7 @@ import org.schabi.newpipe.extractor.stream.DeliveryMethod
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.VideoStream
 import java.net.URL
+import kotlin.time.Duration.Companion.seconds
 
 enum class FeedType(val code: Int) {
     YouTube(0),
@@ -38,7 +40,7 @@ enum class FeedType(val code: Int) {
 abstract class BaseProvider(val serviceId:Int): Provider.Stub() {
     val feedType: FeedType = fromCode(serviceId)
 
-    protected val npService by lazy { NewPipe.getService(serviceId) }
+    protected val npService: StreamingService by lazy { NewPipe.getService(serviceId) }
 
     protected val CACHE: InfoCache = InfoCache.instance
 
@@ -69,6 +71,12 @@ abstract class BaseProvider(val serviceId:Int): Provider.Stub() {
     override fun buildEpisode(url: String): EpisodeIPC? {
         // TODO: get member only info: public org.schabi.newpipe.extractor.stream.StreamExtractor.Privacy getPrivacy() { /* compiled code */ }
         return getStreamInfo(url)?.toEpisodeIPC(isAudio = isAudio)
+    }
+
+    override fun getChapters(url: String): List<ChapterIPC> {
+        val segments = getStreamInfo(url)?.streamSegments
+//        segments?.forEach { Log.d(TAG, "${it.startTimeSeconds} ${it.channelName} ${it.title}") }
+        return segments?.map { ChapterIPC(it.startTimeSeconds.seconds.inWholeMilliseconds, it.title, it.url, it.previewUrl) } ?: listOf()
     }
 
     override fun getEpisodeDescription(url: String): String? {
@@ -118,6 +126,7 @@ abstract class BaseProvider(val serviceId:Int): Provider.Stub() {
         mediaSpecs.audioSpecs = aSpecs
         mediaSpecs.videoSpecs = vSpecs
         mediaSpecs.muxedSpecs = mSpecs
+        mediaSpecs.accessible = streamInfo.contentAvailability.toAccessibility()
         return mediaSpecs
     }
 

@@ -1,3 +1,8 @@
+# 1.3.0
+
+* implemented getChapters
+* added accessibility in Episodes
+
 # 1.2.0
 
 * a full connector with NewPipe NewPipeExtractor

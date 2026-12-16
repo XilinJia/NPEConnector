@@ -68,10 +68,11 @@ dependencies {
     implementation("io.ktor:ktor-client-core:3.6.2")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
 
-   implementation("com.github.XilinJia:PodciniLib:1.1.10")
+    implementation("com.github.XilinJia:PodciniLib:1.2.0")
 
-//    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
-    api("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
+//    api("net.newpipe:extractor:v0.27.2")
+    api("com.github.XilinJia:NewPipeExtractor:v0.27.2")
+//    api("com.github.teamnewpipe:NewPipeExtractor:v0.27.2")
     implementation("io.reactivex.rxjava3:rxjava:3.1.12")
     implementation("io.reactivex.rxjava3:rxandroid:3.0.2")
 }
@@ -81,7 +82,7 @@ publishing {
         register<MavenPublication>("release") {
             groupId = "com.github.xilinjia"
             artifactId = "NPEConnector"
-            version = "1.2.0"
+            version = "1.3.0"
             afterEvaluate {
                 from(components["release"])
             }
